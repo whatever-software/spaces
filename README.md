@@ -10,28 +10,37 @@ A missing key is `ErrNotFound`, apart from a store that could not answer.
 go get github.com/whatever-software/spaces@v0.1.0
 ```
 
+Go 1.25 or newer.
+
 ## Example
 
 ```go
-sess := session.Must(session.NewSession(&aws.Config{
-	Region:           aws.String("us-east-1"),
-	Endpoint:         aws.String("https://s3.example.com"),
-	S3ForcePathStyle: aws.Bool(true),
-	Credentials: credentials.NewStaticCredentials(
-		os.Getenv("S3_KEY"), os.Getenv("S3_SECRET"), ""),
-}))
+sess := session.Must(
+  session.NewSession(&aws.Config{
+    Region: aws.String("us-east-1"),
+    Endpoint: aws.String(
+      "https://s3.example.com"),
+    S3ForcePathStyle: aws.Bool(true),
+    Credentials: credentials.
+      NewStaticCredentials(
+        os.Getenv("S3_KEY"),
+        os.Getenv("S3_SECRET"), ""),
+  }))
 client := s3.New(sess)
 
-spaces.Bucket = "my-bucket" // once, at start-up
+// once, at start-up
+spaces.Bucket = "my-bucket"
 
 var cfg Config
-err := spaces.GetJSON(client, "app/config.json", &cfg)
+err := spaces.GetJSON(client,
+  "app/config.json", &cfg)
 if errors.Is(err, spaces.ErrNotFound) {
-	cfg = Config{} // not written yet
+  cfg = Config{} // not written yet
 } else if err != nil {
-	return err // the store could not answer
+  return err // the store failed
 }
-err = spaces.PutJSON(client, "app/config.json", cfg)
+err = spaces.PutJSON(client,
+  "app/config.json", cfg)
 ```
 
 ## API
